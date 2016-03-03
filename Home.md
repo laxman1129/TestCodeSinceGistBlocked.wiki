@@ -1,9 +1,7 @@
-/**
- * Used code from http://www.algosome.com/articles/java-jcombobox-autocomplete.html
- */
 package com.x.autocomplete;
 
 import java.awt.Component;
+import java.awt.GridLayout;
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
 import java.util.ArrayList;
@@ -13,6 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
@@ -20,20 +19,18 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.JTextComponent;
 
-public class SearchField extends JComboBox {
-	private static final long serialVersionUID = 2324904796818935172L;
+public class SearchDecorator {
+	private JComboBox comboBox;
 	private List<String> dataList = new ArrayList<String>();
-
-	public SearchField() {
-		super();
-		setEditable(true);
-		Component c = getEditor().getEditorComponent();
+	public SearchDecorator(JComboBox comboBox) {
+		this.comboBox = comboBox;
+		this.comboBox.setEditable(true);
+		Component c = this.comboBox.getEditor().getEditorComponent();
 		if (c instanceof JTextComponent) {
 			prepareAutoComplete(c);
 		}
-
 	}
-
+	
 	private void prepareAutoComplete(Component c) {
 		final JTextComponent tc = (JTextComponent) c;
 		tc.getDocument().addDocumentListener(addDocumentListener(tc));
@@ -64,13 +61,13 @@ public class SearchField extends JComboBox {
 			@Override
 			public void focusGained(FocusEvent e) {
 				if (tc.getText().length() > 0) {
-					setPopupVisible(true);
+					comboBox.setPopupVisible(true);
+					tc.requestFocus();
 				}
 			}
 
 			@Override
 			public void focusLost(FocusEvent e) {
-				// NOOP
 			}
 		};
 	}
@@ -85,17 +82,18 @@ public class SearchField extends JComboBox {
 					foundSet.add(s.toLowerCase());
 				}
 				Collections.sort(founds);
-				setEditable(false);
-				removeAllItems();
+				comboBox.setEditable(false);
+				comboBox.removeAllItems();
 				if (!foundSet.contains(tc.getText().toLowerCase())) {
-					addItem(tc.getText());
+					comboBox.addItem(tc.getText());
 				}
 
 				for (String s : founds) {
-					addItem(s);
+					comboBox.addItem(s);
 				}
-				setEditable(true);
-				setPopupVisible(true);
+				comboBox.setEditable(true);
+				comboBox.setPopupVisible(true);
+				tc.requestFocus();
 			}
 		});
 	}
@@ -122,21 +120,26 @@ public class SearchField extends JComboBox {
 	
 	public static void main(String[] args) {
 		JFrame frame = new JFrame();
-		SearchField searchField = new SearchField();
+		frame.setLayout(new GridLayout(2, 1));
+		//SearchField searchField = new SearchField();
+		
+		JComboBox searchField = new JComboBox();
 		List<String> myWords = new ArrayList<String>();
 		myWords.add("Laxman");
 		myWords.add("Rohit");
 		myWords.add("Rahul");
 		myWords.add("Sagar");
 		myWords.add("Anish");
+		
+		SearchDecorator decorator = new SearchDecorator(searchField);
 
-		searchField.setDataList(myWords);
+		decorator.setDataList(myWords);
 		
 		frame.add(searchField);
+		frame.add(new JButton("Test"));
 		frame.pack();
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		frame.setVisible(true);
 	}
 
 }
-
